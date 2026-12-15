@@ -30,7 +30,7 @@ h = ΔP / ρ / g
 #H=ΔP÷ρ÷g
 
 # Área en segmento circular
-A = R**2 * math.acos((R-h)/R) - (R-H)*math.sqrt(2*R*h - h**2)
+A = R**2 * math.acos((R-h)/R) - (R-h)*math.sqrt(2*R*h - h**2)
 # A=R^{2}*\arccos (\frac{R-H}{R})-(R-H)*\sqrt{2*R*H-H^{2}}
 
 # Volumen en metro cúbicos de líquido en estanque

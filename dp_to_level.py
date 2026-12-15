@@ -8,35 +8,38 @@ R = D/2
 L = portacryo[tank]["Length"]
 NC = portacryo[tank]["Nomimal_Capacity"]
 EC = portacryo[tank]["Effective_Capacity"]
-RC = math.pi * (R**2) * L # Real Capacity
+RC = math.pi * (R**2) * L * 1000 # Real Capacity
 FF = portacryo[tank]["Filling_Factor"] # Filling Factor
 
-#
-L_100 = NC*FF
-
+# Litros = 100%
+V100 = NC*FF
 
 # Aceleracion de Gravedad en m/s2
 g = 9.81
 
 # Densidad de liquido almancenado
-RHO = density["LO2"]
+ρ = density["LO2"]
 
-# Presión diferencial
-PH = 206900 # Pressure High in Pascal
-PL = 206843 # Pressure Low in Pascal
-DP = 300 #PH - PL
+# Presión diferencial (Pa)
+HP = 1_520_700 # High-Pressure  in Pascal
+LP = 1_516_846 # Low-Pressure in Pascal
+ΔP = HP - LP # Differential Pressure in Pascal
 
 # Altura de líquido
-H = DP / RHO / g
+h = ΔP / ρ / g 
+#H=ΔP÷ρ÷g
 
 # Área en segmento circular
-A = R**2 * math.acos((R-H)/R) - (R-H)*math.sqrt(2*R*H - H**2)
+A = R**2 * math.acos((R-h)/R) - (R-H)*math.sqrt(2*R*h - h**2)
+# A=R^{2}*\arccos (\frac{R-H}{R})-(R-H)*\sqrt{2*R*H-H^{2}}
 
 # Volumen en metro cúbicos de líquido en estanque
 V_L = A*L*1000
+# V_{L}=A*L*1000
 
 # Percent
-PERCENT = V_L*100/L_100
+PERCENT = V_L*100/V100
+# %=V_{L}*100 \div V_{FF}
 
 print(f"{tank}")
 print(f"Diámetro Estanque: {D} m")
@@ -44,7 +47,7 @@ print(f"Largo Estanque: {L} m")
 print(f"Capacidad Nominal: {NC} L")
 print(f"Capacidad Efectiva: {EC} L")
 print(f"Capacidad Real: {RC} L")
-print(f"Densidad de contenido: {RHO} kg/m3")
-print(f"Altura de líquido: {H} m")
+print(f"Densidad de contenido: {ρ} kg/m3")
+print(f"Altura de líquido: {h} m")
 print(f"Volumen de líquido en estanque: {round(V_L, 2)} L")
 print(f"Porcentaje de líquido: {round(PERCENT, 2)}%")

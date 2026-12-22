@@ -8,6 +8,7 @@
  */
 
 // Libraries and Headers
+#include "utilities.h"
 #include "modem.h"
 #include "L76K.h"
 #include <Arduino.h>
@@ -17,6 +18,11 @@
 #include <PubSubClient.h>
 #include "mqtt.h"
 
+// Global Variables
+uint32_t satellites = 0;
+double latitude = 0.0;
+double longitude = 0.0;
+
 // GPS
 TinyGPSPlus gps;
 
@@ -24,33 +30,29 @@ TinyGPSPlus gps;
 TinyGsm modem(SerialAT);
 TinyGsmClient gsmClient(modem);
 
-// Global Variables
-uint8_t satellites = 0;
-double latitude = 0.0;
-double longitude = 0.0;
-
+// MQTT
 PubSubClient mqtt(gsmClient);
 
 
 void setup() {
-  pinMode(BOARD_POWER_ON_PIN, OUTPUT);
-  digitalWrite(BOARD_POWER_ON_PIN, HIGH);
+  pinMode(BOARD_POWERON_PIN, OUTPUT);
+  digitalWrite(BOARD_POWERON_PIN, HIGH);
 
-  pinMode(BOARD_RST_PIN, OUTPUT);
-  digitalWrite(BOARD_RST_PIN, LOW);
+  pinMode(MODEM_RESET_PIN, OUTPUT);
+  digitalWrite(MODEM_RESET_PIN, LOW);
 
-  pinMode(BOARD_MODEM_PWR_PIN, OUTPUT);
-  digitalWrite(BOARD_MODEM_PWR_PIN, LOW);
+  pinMode(MODEM_RESET_PIN, OUTPUT);
+  digitalWrite(MODEM_RESET_PIN, LOW);
   delay(100);
-  digitalWrite(BOARD_MODEM_PWR_PIN, HIGH);
+  digitalWrite(MODEM_RESET_PIN, HIGH);
   delay(100);
-  digitalWrite(BOARD_MODEM_PWR_PIN, LOW);
+  digitalWrite(MODEM_RESET_PIN, LOW);
 
   Serial.begin(115200);
 
   // UART MODEM
   SerialAT.begin(115200, SERIAL_8N1,
-                 BOARD_MODEM_RX_PIN, BOARD_MODEM_TX_PIN);
+                 MODEM_RX_PIN, MODEM_TX_PIN);
 
   // GPS Serial
   SerialGPS.begin(9600, SERIAL_8N1,
@@ -137,3 +139,7 @@ void setup() {
 
 void loop() {
 }
+
+#ifndef TINY_GSM_FORK_LIBRARY
+#error "No correct definition detected, Please copy all the [lib directories](https://github.com/Xinyuan-LilyGO/LilyGO-T-A76XX/tree/main/lib) to the arduino libraries directory , See README"
+#endif

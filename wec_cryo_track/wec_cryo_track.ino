@@ -3,59 +3,45 @@
  * @author    Tomas Moreno (tmoreno@voltify.lat)
  * @company   Wireless Energy Chile
  * @date      2026-12-02
+ * @project   Cryogenic Track
  */
 
 // Libraries
 #include "utilities.h"
 #include <TinyGsmClient.h>
+#include <TinyGPS++.h>
+#include <PubSubClient.h>
+#include <ArduinoJson.h>
 
-#define TINY_GSM_RX_BUFFER 1024 // Set RX buffer to 1Kb
+// LILYGO T-A7670G (ESP32) official pins with L76K
+#define BOARD_POWERON_PIN 12  // Alimentación de periféricos
+#define GPS_WAKEUP_PIN 19     // HIGH = modo activo, LOW = standby
+#define GPS_TX_PIN 21         // TX del ESP32 -> RX del L76K
+#define GPS_RX_PIN 22         // RX del ESP32 <- TX del L76K
 
+// DeepSleep time
+#define uS_TO_S_FACTOR      1000000ULL  /* Conversion factor for micro seconds to seconds */
+#define TIME_TO_SLEEP       10*60        /* Time ESP32 will go to sleep (in seconds) */
 
-// Definitions
-#define SIM_PIN "8429"
-#define NETWORK_APN "hologram"
+// Your GPRS credentials, if any
+const char apn[]      = "imovil.entelpcs.cl";
+const char gprsUser[] = "entelpcs";
+const char gprsPass[] = "entelpcs";
 
-#define SLEEP_MINUTES   10
-#define uS_TO_S_FACTOR  1000000ULL
+// MQTT details
+const char* mqtt_server = "industrial.api.ubidots.com";
+const int mqtt_port = 1883;
 
-TinyGsm modem(SerialAT);
+const char* mqtt_user = "BBUS-VPojbyn0DGdiiFzQoxmLXVkq9csGuT";
+const char* mqtt_password = "";
 
-void powerOnModem(){
-  pinMode(BOARD_POWERON_PIN, OUTPUT);
-  digitalWrite(BOARD_POWERON_PIN, HIGH);
-
-  pinMode(MODEM_RESET_PIN, OUTPUT);
-  digitalWrite(MODEM_RESET_PIN, !MODEM_RESET_LEVEL); delay(100);
-  digitalWrite(MODEM_RESET_PIN, MODEM_RESET_LEVEL);  delay(2600);
-  digitalWrite(MODEM_RESET_PIN, !MODEM_RESET_LEVEL);
-
-  pinMode(BOARD_PWRKEY_PIN, OUTPUT);
-  digitalWrite(BOARD_PWRKEY_PIN, LOW);  delay(100);
-  digitalWrite(BOARD_PWRKEY_PIN, HIGH); delay(100);
-  digitalWrite(BOARD_PWRKEY_PIN, LOW);
-
-  int retry = 0;
-  while (!modem.testAT(1000)) {
-    Serial.print(".");
-    if (retry++ > 10) {
-      digitalWrite(BOARD_PWRKEY_PIN, LOW);  delay(100);
-      digitalWrite(BOARD_PWRKEY_PIN, HIGH); delay(1000);
-      digitalWrite(BOARD_PWRKEY_PIN, LOW);
-      retry = 0;
-    }
-  }
-  Serial.println("\nMódem OK");
-}
+const char* mqtt_topic = "/v1.6/devices/wec-cryo-track-test";
 
 void setup() {
-  Serial.begin(115200);
-  SerialAT.begin(115200, SERIAL_8N1, MODEM_RX_PIN, MODEM_TX_PIN);
-  //powerOnModem();
+
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
 
 }
 
